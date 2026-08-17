@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Document</title>
+    <link href="style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app-container">
+      <div class="app-header">
+        <h1>Giphy Express</h1>
+        <p>Translate your words into instant animations</p>
+      </div>
+
+      <form action="/search" method="GET">
+        <input
+          type="search"
+          name="q"
+          placeholder="Search here..."
+          aria-label="Search gifs"
+        />
+        <button type="submit">Search</button>
+      </form>
+      <br />
+      <img src="#" />
+      <br />
+      <button id="refr">Change</button>
+    </div>
+    <script>
+      const img = document.querySelector("img");
+      const btnRefr = document.querySelector("#refr");
+      const searchForm = document.querySelector("form");
+      let searchQuery = "cats";
+
+      searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const formData = new FormData(searchForm);
+        searchQuery = formData.get("q").trim();
+        if (searchQuery === "") {
+          return;
+        }
+        fetcher(searchQuery);
+      });
+
+      btnRefr.addEventListener("click", (e) => fetcher(searchQuery));
+
+      function fetcher(query = "cats") {
+        fetch(
+          `https://api.giphy.com/v1/gifs/translate?api_key=uNsbjk1BBZI9dPStuflFhgV2fP30dwvJ&s=${query}`,
+        )
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then(function (response) {
+            img.src = response.data.images.original.url;
+          })
+          .catch((error) => {
+            console.error("Error fetching the image:", error);
+          });
+      }
+      fetcher(searchQuery);
+    </script>
+  </body>
+</html>
